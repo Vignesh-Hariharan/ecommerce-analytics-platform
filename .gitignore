@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Raw data is not redistributed (Olist is CC BY-NC-SA); fetch via `make ingest`
+data/
+*.duckdb
+*.duckdb.wal
+
+# dbt artifacts
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+logs/
+
+# Airflow runtime
+airflow/logs/
+
+# Generated BI extracts
+exports/output/
+
+.DS_Store
