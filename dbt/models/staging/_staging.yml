@@ -1,0 +1,122 @@
+version: 2
+
+models:
+  - name: stg_olist__orders
+    description: One row per order, with cleaned timestamps.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Foreign key to the customer placing the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__customers')
+                field: customer_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]
+
+  - name: stg_olist__order_items
+    description: One row per line item within an order (grain order_id + order_item_id).
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__sellers')
+                field: seller_id
+      - name: item_price
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+      - name: freight_value
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: stg_olist__order_payments
+    description: One row per payment record on an order.
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__orders')
+                field: order_id
+      - name: payment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [credit_card, boleto, voucher, debit_card, not_defined]
+      - name: payment_value
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: stg_olist__order_reviews
+    description: >
+      Customer reviews. review_id is not unique and an order can carry more than
+      one review, so deduplication happens downstream in fct_orders.
+    columns:
+      - name: review_id
+        data_tests: [not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__orders')
+                field: order_id
+      - name: review_score
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+
+  - name: stg_olist__customers
+    description: One row per customer_id (order-scoped); customer_unique_id identifies a person.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
+
+  - name: stg_olist__sellers
+    description: One row per seller.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: stg_olist__products
+    description: One row per product, with English category name joined from the translation seed.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: category_name
+        description: English category name; 'unknown' when the source category is null.
+        data_tests: [not_null]
