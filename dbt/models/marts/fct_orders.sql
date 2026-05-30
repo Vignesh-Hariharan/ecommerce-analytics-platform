@@ -1,0 +1,52 @@
+with orders as (
+    select * from {{ ref('stg_olist__orders') }}
+),
+
+delivery as (
+    select * from {{ ref('int_order_delivery_metrics') }}
+),
+
+financials as (
+    select * from {{ ref('int_order_financials') }}
+),
+
+reviews_ranked as (
+    select
+        order_id,
+        review_score,
+        row_number() over (
+            partition by order_id
+            order by review_created_at desc, review_id
+        ) as review_rank
+    from {{ ref('stg_olist__order_reviews') }}
+),
+
+latest_review as (
+    select order_id, review_score
+    from reviews_ranked
+    where review_rank = 1
+)
+
+select
+    o.order_id,
+    o.customer_id,
+    o.order_status,
+    o.purchased_at,
+    cast(o.purchased_at as date) as purchase_date,
+    o.delivered_to_customer_at,
+    o.estimated_delivery_at,
+    d.delivery_days,
+    d.estimated_days,
+    d.delay_days,
+    d.is_on_time,
+    f.item_count,
+    f.items_value,
+    f.freight_value,
+    f.order_value,
+    f.payment_value,
+    f.max_installments,
+    r.review_score
+from orders o
+left join delivery d      on o.order_id = d.order_id
+left join financials f    on o.order_id = f.order_id
+left join latest_review r on o.order_id = r.order_id

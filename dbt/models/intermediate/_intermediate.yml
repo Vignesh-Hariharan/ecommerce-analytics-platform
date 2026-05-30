@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: int_order_delivery_metrics
+    description: >
+      Per-order delivery durations derived from order timestamps: actual vs
+      estimated delivery days, delay days (positive = late), and an on-time flag.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_order_financials
+    description: >
+      Per-order financial rollup: item count, item value, freight, total order
+      value, and the payment total reconciled from the payments table.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]

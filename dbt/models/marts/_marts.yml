@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer dimension (grain customer_id).
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_sellers
+    description: Seller dimension (grain seller_id).
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    description: Product dimension with English category name (grain product_id).
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: >
+      Order fact (grain order_id). Combines delivery metrics, financial rollups,
+      and the latest review score per order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: review_score
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+
+  - name: fct_order_items
+    description: Order line-item fact (grain order_id + order_item_id) for revenue analysis.
+    columns:
+      - name: order_item_key
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: item_total
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: mart_delivery_sla
+    description: >
+      Delivered-order grain for the Delivery SLA dashboard: delivery duration,
+      delay, on-time and late flags, freight, and review score by customer geography.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: mart_revenue_seller
+    description: Seller-level revenue summary for the Revenue and Seller Performance dashboard.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: total_revenue
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
