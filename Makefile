@@ -1,6 +1,6 @@
 .PHONY: setup ingest build test docs export clean airflow-up airflow-down
 
-DBT := dbt --project-dir dbt --profiles-dir dbt
+DBT_FLAGS := --project-dir dbt --profiles-dir dbt
 
 setup:
 	python3 -m venv .venv
@@ -10,19 +10,19 @@ ingest:
 	. .venv/bin/activate && python ingest/load_raw.py
 
 build:
-	. .venv/bin/activate && $(DBT) build
+	. .venv/bin/activate && dbt build $(DBT_FLAGS)
 
 test:
-	. .venv/bin/activate && $(DBT) test
+	. .venv/bin/activate && dbt test $(DBT_FLAGS)
 
 docs:
-	. .venv/bin/activate && $(DBT) docs generate
+	. .venv/bin/activate && dbt docs generate $(DBT_FLAGS)
 
 export:
 	. .venv/bin/activate && python exports/marts_to_csv.py
 
 clean:
-	. .venv/bin/activate && $(DBT) clean
+	. .venv/bin/activate && dbt clean $(DBT_FLAGS)
 	rm -f data/olist.duckdb
 
 airflow-up:
