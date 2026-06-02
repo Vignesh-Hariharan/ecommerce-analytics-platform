@@ -1,0 +1,19 @@
+Data license for ci/sample_data/
+
+The CSV files in this directory are a 2,000-order subset of the Olist Brazilian
+E-Commerce Public Dataset. They are NOT covered by the repository's MIT License.
+
+This subset is redistributed for non-commercial use under the same license as
+the source dataset:
+
+    Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+    (CC BY-NC-SA 4.0)
+    https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Attribution
+    Source: Olist Brazilian E-Commerce Public Dataset
+    https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+
+Under the ShareAlike term, any redistribution of this data or adaptations of it
+must be released under CC BY-NC-SA 4.0. Under the NonCommercial term, the data
+may not be used for commercial purposes.

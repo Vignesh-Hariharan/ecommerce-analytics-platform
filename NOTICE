@@ -1,0 +1,22 @@
+This repository contains two kinds of material under two different licenses.
+
+Source code
+    All source code (Python, SQL, dbt models, configuration, documentation) is
+    licensed under the MIT License. See LICENSE.
+
+Data
+    The Olist Brazilian E-Commerce Public Dataset is NOT covered by the MIT
+    License. It is licensed by its authors under Creative Commons
+    Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+
+    The full dataset is not stored in this repository; it is downloaded from
+    Kaggle at runtime by ingest/load_raw.py. The small subset committed under
+    ci/sample_data/ is redistributed for non-commercial use under CC BY-NC-SA
+    4.0 with attribution to Olist. See ci/sample_data/LICENSE.
+
+    Source: Olist Brazilian E-Commerce Public Dataset
+    https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+    License: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The MIT License therefore applies to the code in this repository and does not
+grant any rights over the Olist data or its derivatives.

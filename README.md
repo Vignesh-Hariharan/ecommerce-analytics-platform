@@ -4,14 +4,14 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 An ELT project on the Olist Brazilian e-commerce dataset. Raw CSVs are loaded
-into DuckDB, transformed with dbt into a tested star schema, and served to two
-BI tools from the same marts: a Tableau delivery-SLA dashboard and a Power BI
-revenue dashboard. The DuckDB target keeps the project runnable locally and in
-CI; a Snowflake target is configured for the same models.
+into DuckDB, transformed with dbt into a tested star schema, and exported from
+the same marts to feed two BI tools: a Tableau delivery-SLA dashboard and a
+Power BI revenue dashboard. The DuckDB target keeps the project runnable
+locally and in CI; a Snowflake target is configured for the same models.
 
 ## Key findings
 
-- Late deliveries draw a 1-star review 52% of the time versus 7% when on time
+- Late deliveries draw a 1-star review 53% of the time versus 6.6% when on time
   (about an 8x difference); average review falls from 4.3 to 2.3.
 - 8% of delivered orders miss the estimated delivery date, with delivery time
   averaging 12.5 days and varying widely by state.
@@ -80,7 +80,21 @@ Dashboards: in progress.
 ## Data source
 
 Olist Brazilian E-Commerce Public Dataset
-([Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)),
-licensed CC BY-NC-SA 4.0. The full dataset is not stored here; a small
-referentially-consistent sample under `ci/sample_data/` exists only for CI.
-Project code is MIT licensed.
+([Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)). The
+full dataset is not stored here; it is downloaded at runtime by
+`ingest/load_raw.py`. A small referentially-consistent sample under
+`ci/sample_data/` exists only so CI can run the full build without credentials.
+
+## Licensing
+
+This repository mixes two licenses; see [NOTICE](NOTICE) for the full statement.
+
+- **Source code** (Python, SQL, dbt models, config, docs) is licensed under the
+  [MIT License](LICENSE).
+- **Data** is not. The Olist dataset and the committed `ci/sample_data/` subset
+  remain under
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/),
+  attributed to Olist and redistributed for non-commercial use only
+  (see [ci/sample_data/LICENSE](ci/sample_data/LICENSE)).
+
+The MIT badge above reflects the source code; it does not extend to the data.
