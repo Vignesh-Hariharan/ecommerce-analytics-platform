@@ -1,4 +1,4 @@
-.PHONY: setup ingest build test docs export clean airflow-up airflow-down publish
+.PHONY: setup ingest build test docs export clean airflow-up airflow-down
 
 DBT := dbt --project-dir dbt --profiles-dir dbt
 
