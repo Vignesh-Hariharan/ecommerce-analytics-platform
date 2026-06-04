@@ -15,5 +15,6 @@ select
     extract(quarter from date_day) as quarter,
     extract(month from date_day)   as month,
     strftime(date_day, '%B')       as month_name,
-    extract(dow from date_day)     as day_of_week
+    extract(dow from date_day)     as day_of_week,
+    extract(dow from date_day) in (0, 6) as is_weekend
 from spine
