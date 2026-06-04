@@ -41,6 +41,7 @@ erDiagram
     dim_customers ||--o{ fct_order_items : customer_id
     dim_sellers   ||--o{ fct_order_items : seller_id
     dim_products  ||--o{ fct_order_items : product_id
+    dim_date      ||--o{ fct_orders : purchase_date
     fct_orders    ||--o{ fct_order_items : order_id
 ```
 
@@ -48,7 +49,7 @@ erDiagram
 | --- | --- |
 | staging (views) | `stg_olist__orders`, `__order_items`, `__order_payments`, `__order_reviews`, `__customers`, `__sellers`, `__products` |
 | intermediate (views) | `int_order_delivery_metrics`, `int_order_financials` |
-| marts (tables) | `dim_customers`, `dim_sellers`, `dim_products`, `fct_orders`, `fct_order_items`, `mart_delivery_sla`, `mart_revenue_seller` |
+| marts (tables) | `dim_customers`, `dim_sellers`, `dim_products`, `dim_date`, `fct_orders`, `fct_order_items`, `mart_delivery_sla`, `mart_revenue_seller` |
 
 Tests cover primary-key uniqueness and not-null, referential integrity between
 facts and dimensions, accepted values for status and payment type, numeric
