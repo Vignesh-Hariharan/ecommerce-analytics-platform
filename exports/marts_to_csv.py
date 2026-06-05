@@ -21,6 +21,7 @@ EXPORTS = {
     "dim_customers": "dim_customers.csv",
     "dim_sellers": "dim_sellers.csv",
     "dim_products": "dim_products.csv",
+    "dim_date": "dim_date.csv",
     "mart_revenue_seller": "mart_revenue_seller.csv",
 }
 
