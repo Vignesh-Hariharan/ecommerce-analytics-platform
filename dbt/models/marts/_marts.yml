@@ -20,7 +20,10 @@ models:
         data_tests: [unique, not_null]
 
   - name: dim_date
-    description: Calendar dimension spanning the order window (grain date_day).
+    description: >
+      Calendar dimension (grain date_day) covering full years, from 1 January of
+      the first purchase year to 31 December of the last. year_month_sort orders
+      the year_month label.
     columns:
       - name: date_day
         data_tests: [unique, not_null]
@@ -53,7 +56,10 @@ models:
                 max_value: 5
 
   - name: fct_order_items
-    description: Order line-item fact (grain order_id + order_item_id) for revenue analysis.
+    description: >
+      Order line-item fact (grain order_id + order_item_id). Order-level fields,
+      including the delivery flags, come from fct_orders and repeat on each item;
+      count distinct order_id for order-level rates.
     columns:
       - name: order_item_key
         data_tests: [unique, not_null]
