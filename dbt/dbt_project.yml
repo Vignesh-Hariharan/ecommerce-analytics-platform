@@ -4,6 +4,10 @@ config-version: 2
 
 profile: "ecommerce_analytics"
 
+flags:
+  send_anonymous_usage_stats: false
+  version_check: false
+
 model-paths: ["models"]
 seed-paths: ["seeds"]
 test-paths: ["tests"]
