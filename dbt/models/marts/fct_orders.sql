@@ -18,13 +18,18 @@ history as (
     select * from {{ ref('int_buyer_order_history') }}
 ),
 
+-- Keep the most recent review per order. The creation date has no time of day,
+-- so same-day reviews are ordered by when they were answered.
 reviews_ranked as (
     select
         order_id,
         review_score,
         row_number() over (
             partition by order_id
-            order by review_created_at desc, review_id
+            order by
+                review_created_at desc nulls last,
+                review_answered_at desc nulls last,
+                review_id desc
         ) as review_rank
     from {{ ref('stg_olist__order_reviews') }}
 ),
