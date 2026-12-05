@@ -7,5 +7,5 @@ select
     payment_sequential,
     payment_type,
     cast(payment_installments as integer) as payment_installments,
-    cast(payment_value as double)         as payment_value
+    cast(payment_value as decimal(18, 2)) as payment_value
 from source
