@@ -19,6 +19,9 @@ import duckdb
 
 KAGGLE_DATASET = "olistbr/brazilian-ecommerce"
 
+# Must match the default paths in dbt/profiles.yml.
+DEFAULT_DB_PATHS = {"dev": "data/olist.duckdb", "ci": "data/olist_ci.duckdb"}
+
 # raw table name -> source CSV file
 TABLES: dict[str, str] = {
     "orders": "olist_orders_dataset.csv",
@@ -36,7 +39,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--target", choices=["dev", "ci"], default="dev")
     parser.add_argument(
         "--duckdb-path",
-        default=os.environ.get("DBT_DUCKDB_PATH", "data/olist.duckdb"),
+        default=os.environ.get("DBT_DUCKDB_PATH"),
+        help="Defaults to data/olist.duckdb for dev and data/olist_ci.duckdb for ci.",
     )
     parser.add_argument("--raw-dir", default="data/raw")
     parser.add_argument(
@@ -134,7 +138,7 @@ def summarize(con: duckdb.DuckDBPyConnection) -> None:
 def main() -> None:
     args = parse_args()
     raw_dir = Path(args.raw_dir)
-    db_path = Path(args.duckdb_path)
+    db_path = Path(args.duckdb_path or DEFAULT_DB_PATHS[args.target])
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
     ensure_raw_csvs(raw_dir, args.skip_download)

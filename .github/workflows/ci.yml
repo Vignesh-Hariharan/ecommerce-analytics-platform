@@ -25,7 +25,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Load committed sample into DuckDB
-        run: python ingest/load_raw.py --raw-dir ci/sample_data --skip-download
+        run: python ingest/load_raw.py --target ci --raw-dir ci/sample_data --skip-download
 
       - name: dbt build (run + test)
         run: dbt build --project-dir dbt --profiles-dir dbt --target ci
