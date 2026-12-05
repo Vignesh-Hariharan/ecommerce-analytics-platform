@@ -53,7 +53,10 @@ select
     f.items_value,
     f.freight_value,
     f.order_value,
+    f.payment_count,
     f.payment_value,
+    f.payment_difference,
+    f.payment_match_status,
     f.max_installments,
     r.review_score
 from orders o

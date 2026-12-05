@@ -25,8 +25,16 @@ models:
 
   - name: int_order_financials
     description: >
-      Per-order financial rollup: item count, item value, freight, total order
-      value, and the payment total reconciled from the payments table.
+      Per-order financial rollup: item count, item value, freight, order value
+      (items + freight), and payments, each summed per order before joining.
+      payment_match_status compares payments with order value using a one-cent
+      tolerance, a project assumption to absorb rounding, not an Olist rule.
     columns:
       - name: order_id
         data_tests: [unique, not_null]
+      - name: payment_match_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [matched, mismatch, missing_items, missing_payment]
