@@ -118,5 +118,7 @@ models:
       - name: product_id
         data_tests: [unique, not_null]
       - name: category_name
-        description: English category name; 'unknown' when the source category is null.
+        description: >
+          English category name; the Portuguese name when the seed has no
+          translation; 'unknown' when the source category is null.
         data_tests: [not_null]

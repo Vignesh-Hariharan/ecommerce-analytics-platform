@@ -9,7 +9,11 @@ translation as (
 select
     source.product_id,
     source.product_category_name                       as category_name_pt,
-    coalesce(translation.product_category_name_english, 'unknown') as category_name,
+    coalesce(
+        translation.product_category_name_english,
+        source.product_category_name,
+        'unknown'
+    )                                                  as category_name,
     cast(source.product_weight_g as integer)           as weight_g,
     cast(source.product_length_cm as integer)          as length_cm,
     cast(source.product_height_cm as integer)          as height_cm,
