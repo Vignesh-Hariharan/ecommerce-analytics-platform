@@ -22,3 +22,7 @@ airflow/logs/
 exports/output/
 
 .DS_Store
+
+# Power BI local cache and per-machine settings
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
