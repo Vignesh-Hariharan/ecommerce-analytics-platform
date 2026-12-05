@@ -1,8 +1,8 @@
-"""Export marts from DuckDB to CSV for the BI tools.
+"""Export marts from DuckDB to CSV for Power BI.
 
-Tableau (Delivery SLA dashboard) reads mart_delivery_sla. Power BI (Revenue and
-Seller Performance) models a star from the dimensions plus fct_order_items, with
-mart_revenue_seller available as a pre-aggregated seller summary.
+The Power BI model loads the two facts, the four dimensions and the cohort mart.
+The seller and delivery summaries are exported as standalone tables and are not
+part of that model.
 """
 
 from __future__ import annotations
@@ -14,15 +14,17 @@ from pathlib import Path
 import duckdb
 
 EXPORTS = {
-    # Tableau
-    "mart_delivery_sla": "mart_delivery_sla.csv",
-    # Power BI star
+    # Power BI model
+    "fct_orders": "fct_orders.csv",
     "fct_order_items": "fct_order_items.csv",
     "dim_customers": "dim_customers.csv",
-    "dim_sellers": "dim_sellers.csv",
     "dim_products": "dim_products.csv",
+    "dim_sellers": "dim_sellers.csv",
     "dim_date": "dim_date.csv",
+    "mart_customer_cohort": "mart_customer_cohort.csv",
+    # Standalone summaries
     "mart_revenue_seller": "mart_revenue_seller.csv",
+    "mart_delivery_sla": "mart_delivery_sla.csv",
 }
 
 
