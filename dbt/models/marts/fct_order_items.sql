@@ -4,6 +4,10 @@ with items as (
 
 orders as (
     select * from {{ ref('stg_olist__orders') }}
+),
+
+customers as (
+    select * from {{ ref('stg_olist__customers') }}
 )
 
 select
@@ -13,6 +17,7 @@ select
     i.product_id,
     i.seller_id,
     o.customer_id,
+    c.customer_unique_id,
     o.order_status,
     cast(o.purchased_at as date) as purchase_date,
     i.item_price,
@@ -21,3 +26,5 @@ select
 from items i
 left join orders o
     on i.order_id = o.order_id
+left join customers c
+    on o.customer_id = c.customer_id

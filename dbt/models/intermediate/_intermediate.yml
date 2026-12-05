@@ -38,3 +38,21 @@ models:
           - accepted_values:
               arguments:
                 values: [matched, mismatch, missing_items, missing_payment]
+
+  - name: int_buyer_order_history
+    description: >
+      One row per delivered order with the buyer's (customer_unique_id) order
+      number, first observed purchase and cohort month. Returning means a
+      purchase on a later calendar day than the buyer's first; extra orders on
+      the first day count as New. Ties on the same second are ordered by order_id.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
+      - name: buyer_order_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [New, Returning]

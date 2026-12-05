@@ -10,6 +10,14 @@ financials as (
     select * from {{ ref('int_order_financials') }}
 ),
 
+customers as (
+    select * from {{ ref('stg_olist__customers') }}
+),
+
+history as (
+    select * from {{ ref('int_buyer_order_history') }}
+),
+
 reviews_ranked as (
     select
         order_id,
@@ -30,6 +38,7 @@ latest_review as (
 select
     o.order_id,
     o.customer_id,
+    c.customer_unique_id,
     o.order_status,
     o.purchased_at,
     cast(o.purchased_at as date) as purchase_date,
@@ -58,8 +67,14 @@ select
     f.payment_difference,
     f.payment_match_status,
     f.max_installments,
+    h.buyer_order_number,
+    h.buyer_order_type,
+    h.first_purchase_at,
+    h.cohort_month,
     r.review_score
 from orders o
+left join customers c     on o.customer_id = c.customer_id
 left join delivery d      on o.order_id = d.order_id
 left join financials f    on o.order_id = f.order_id
+left join history h       on o.order_id = h.order_id
 left join latest_review r on o.order_id = r.order_id
