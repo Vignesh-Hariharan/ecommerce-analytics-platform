@@ -14,13 +14,13 @@ select
     o.delivery_days,
     o.estimated_days,
     o.delay_days,
+    o.days_late,
     o.is_on_time,
-    o.delay_days > 0                     as is_late,
+    o.is_late,
     o.freight_value,
     o.order_value,
     o.review_score
 from orders o
 left join customers c
     on o.customer_id = c.customer_id
-where o.order_status = 'delivered'
-  and o.delivered_to_customer_at is not null
+where o.valid_delivery

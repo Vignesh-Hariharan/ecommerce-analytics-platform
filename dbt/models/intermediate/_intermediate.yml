@@ -3,11 +3,25 @@ version: 2
 models:
   - name: int_order_delivery_metrics
     description: >
-      Per-order delivery durations derived from order timestamps: actual vs
-      estimated delivery days, delay days (positive = late), and an on-time flag.
+      Per-order delivery metrics. On-time and late compare calendar dates because
+      the estimated delivery date carries no time of day. Flags and day counts are
+      set only for valid_delivery orders; lifecycle stage hours only for
+      valid_lifecycle orders (timestamps in purchase, approval, carrier, customer order).
     columns:
       - name: order_id
         data_tests: [unique, not_null]
+      - name: valid_delivery
+        description: Delivered, delivered on or after purchase, and estimate not before purchase.
+        data_tests: [not_null]
+      - name: valid_lifecycle
+        description: Delivered with all lifecycle timestamps present and in sequence.
+        data_tests: [not_null]
+      - name: days_late
+        description: Calendar days past the estimated date; 0 when on time.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
 
   - name: int_order_financials
     description: >
