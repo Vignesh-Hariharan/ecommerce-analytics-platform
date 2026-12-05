@@ -110,3 +110,19 @@ models:
           - accepted_range:
               arguments:
                 min_value: 0
+
+  - name: mart_customer_cohort
+    description: >
+      Buyer cohorts by first delivered purchase month (grain cohort_month +
+      month_number) within the analysis window set in dbt_project.yml. Month 0
+      is the cohort itself; months a cohort has not reached by the window end
+      are not included.
+    columns:
+      - name: cohort_month
+        data_tests: [not_null]
+      - name: month_number
+        data_tests: [not_null]
+      - name: cohort_size
+        data_tests: [not_null]
+      - name: active_buyers
+        data_tests: [not_null]

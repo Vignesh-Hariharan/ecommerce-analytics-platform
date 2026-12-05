@@ -8,6 +8,13 @@ flags:
   send_anonymous_usage_stats: false
   version_check: false
 
+# Analysis window: complete months only. 2016 is sparse (no orders in November),
+# and orders in the last ten days of August 2018 fall to about a third of
+# normal volume, so August 2018 is treated as incomplete.
+vars:
+  analysis_start_month: "2017-01-01"
+  analysis_end_month: "2018-07-01"
+
 model-paths: ["models"]
 seed-paths: ["seeds"]
 test-paths: ["tests"]
