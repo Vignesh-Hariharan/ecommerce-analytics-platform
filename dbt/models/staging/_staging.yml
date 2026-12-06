@@ -23,6 +23,10 @@ models:
 
   - name: stg_olist__order_items
     description: One row per line item within an order (grain order_id + order_item_id).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [order_id, order_item_id]
     columns:
       - name: order_id
         data_tests:
@@ -57,7 +61,11 @@ models:
                 min_value: 0
 
   - name: stg_olist__order_payments
-    description: One row per payment record on an order.
+    description: One row per payment record on an order (grain order_id + payment_sequential).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [order_id, payment_sequential]
     columns:
       - name: order_id
         data_tests:
