@@ -7,7 +7,9 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
     PROJECT_ROOT: /opt/project
     DBT_DUCKDB_PATH: /opt/project/data/olist.duckdb
-    _PIP_ADDITIONAL_REQUIREMENTS: "dbt-duckdb>=1.7,<2.0 duckdb>=0.10"
+    ECOM_DAG_SCHEDULE: ${ECOM_DAG_SCHEDULE:-}
+    # Same versions as the host, so both read and write the same DuckDB file.
+    _PIP_ADDITIONAL_REQUIREMENTS: "dbt-core==1.11.11 dbt-duckdb==1.10.1 duckdb==1.5.3"
   volumes:
     - ./dags:/opt/airflow/dags
     - ./logs:/opt/airflow/logs
