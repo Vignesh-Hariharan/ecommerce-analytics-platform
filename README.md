@@ -26,7 +26,8 @@ Brazilian reais. Definitions are in [docs/modeling_notes.md](docs/modeling_notes
 - 207 sellers have at least five orders and more than 15% late. They touch 14% of
   late orders, so following up with them alone would not fix most of the problem.
 - 6.77% of delivered orders (6,534 of 96,470) arrive after the estimated date,
-  compared by calendar date. Delivery takes 12.5 days on average. Among states
+  compared by calendar date. Eight delivered orders have no delivery date and are
+  left out of this rate. Delivery takes 12.5 days on average. Among states
   with at least 500 orders it ranges from 8.7 days in São Paulo to 23.7 in Pará.
 - Delivered GMV (item prices, R$13.2M) is concentrated: the top 10% of sellers
   account for 67.1% of it and the top 20 sellers for 21.3%.
