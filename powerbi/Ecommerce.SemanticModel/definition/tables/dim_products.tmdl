@@ -1,0 +1,31 @@
+table dim_products
+	lineageTag: 99c3518c-f8c7-4d54-94e4-7758ac3bc052
+
+	column product_id
+		dataType: string
+		lineageTag: 0b807afc-dee9-4364-93ab-d06603f8641f
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column category_name
+		dataType: string
+		lineageTag: e7b6c3f4-f7a7-4a46-a324-d1f7506e89fc
+		summarizeBy: none
+		sourceColumn: category_name
+
+	column Category = SUBSTITUTE(dim_products[category_name], "_", " ")
+		dataType: string
+		lineageTag: 12e02986-3dc5-4c37-97f2-7165a0bf138f
+		summarizeBy: none
+
+	partition dim_products = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "\" & "dim_products.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"product_id", "category_name"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"product_id", type text}, {"category_name", type text}}, "en-US")
+				in
+				    Typed
+

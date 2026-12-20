@@ -1,0 +1,65 @@
+table mart_customer_cohort
+	lineageTag: 72a387b1-fc1c-4460-a7e3-9cb63a2f0786
+
+	column cohort_month
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 10ea05f0-ba02-4873-b41c-63ee74a2fb39
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		variation Variation
+			isDefault
+			relationship: ad92562f-8eb7-49d5-9fe2-b91682c70b06
+			defaultHierarchy: LocalDateTable_02d58a39-05c9-4731-a095-59645c1dc905.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_number
+		dataType: int64
+		lineageTag: 703dc3ca-af6e-4801-8504-3243c424ec35
+		summarizeBy: sum
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_size
+		dataType: int64
+		lineageTag: 88ba45d8-13eb-4561-8c41-bcf12bdd2e9d
+		summarizeBy: sum
+		sourceColumn: cohort_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_buyers
+		dataType: int64
+		lineageTag: 8c6d241c-a942-4f51-a3fe-71b807b44bbf
+		summarizeBy: sum
+		sourceColumn: active_buyers
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cohort = FORMAT(mart_customer_cohort[cohort_month], "yyyy-MM")
+		dataType: string
+		lineageTag: 6609fb32-98a1-49bc-842e-b4d10e52e11a
+		summarizeBy: none
+		sortByColumn: cohort_month
+
+	column Month = "M" & mart_customer_cohort[month_number]
+		dataType: string
+		lineageTag: d1aa909f-6e3f-46d9-b358-6503fe03c843
+		summarizeBy: none
+		sortByColumn: month_number
+
+	partition mart_customer_cohort = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "\" & "mart_customer_cohort.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"cohort_month", "month_number", "cohort_size", "active_buyers"}),
+				    BlanksToNull = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, {"cohort_month", "month_number", "cohort_size", "active_buyers"}),
+				    Typed = Table.TransformColumnTypes(BlanksToNull, {{"cohort_month", type date}, {"month_number", Int64.Type}, {"cohort_size", Int64.Type}, {"active_buyers", Int64.Type}}, "en-US")
+				in
+				    Typed
+

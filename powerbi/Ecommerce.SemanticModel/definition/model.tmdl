@@ -1,0 +1,32 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["fct_orders","fct_order_items","dim_customers","dim_sellers","dim_products","dim_date","mart_customer_cohort","Seller Decile","Lifecycle Scope","_Measures","CsvFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fct_orders
+ref table fct_order_items
+ref table dim_customers
+ref table dim_sellers
+ref table dim_products
+ref table dim_date
+ref table mart_customer_cohort
+ref table 'Seller Decile'
+ref table 'Lifecycle Scope'
+ref table _Measures
+ref table DateTableTemplate_77dc3be3-a09e-4c87-a513-6892ac0cb4f2
+ref table LocalDateTable_604ba456-458d-429c-ae67-02b47deaa6ef
+ref table LocalDateTable_b7956ba2-7cf4-4205-8cd5-619311bb7803
+ref table LocalDateTable_3a19c18d-a0d1-4954-a52f-559e0c497950
+ref table LocalDateTable_02d58a39-05c9-4731-a095-59645c1dc905
+
+ref cultureInfo en-US
+

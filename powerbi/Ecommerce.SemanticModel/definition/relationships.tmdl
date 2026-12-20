@@ -1,0 +1,44 @@
+relationship 1e52ff3a-5784-52e7-84c3-2da3a442962e
+	fromColumn: fct_orders.purchase_date
+	toColumn: dim_date.date_day
+
+relationship 1c55d187-1ab4-5df0-b75e-73e2cde93b38
+	fromColumn: fct_order_items.purchase_date
+	toColumn: dim_date.date_day
+
+relationship 586e3e7e-bff6-5702-a940-ecfa97602e8b
+	fromColumn: fct_orders.customer_id
+	toColumn: dim_customers.customer_id
+
+relationship 132fb004-fcd7-5eec-ac4b-1b3b3093799e
+	fromColumn: fct_order_items.customer_id
+	toColumn: dim_customers.customer_id
+
+relationship e0c03146-bdc6-5ffc-b212-3b87d36bb5f5
+	fromColumn: fct_order_items.product_id
+	toColumn: dim_products.product_id
+
+relationship 7b3af2cf-3d42-5d44-8631-5febfa4100d2
+	fromColumn: fct_order_items.seller_id
+	toColumn: dim_sellers.seller_id
+
+relationship c3be2582-da84-42da-92c3-5ba016c8c8ee
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_orders.cohort_month
+	toColumn: LocalDateTable_604ba456-458d-429c-ae67-02b47deaa6ef.Date
+
+relationship 5aa1ca7b-9f51-4d27-9cab-0aae3908fca9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.date_day
+	toColumn: LocalDateTable_b7956ba2-7cf4-4205-8cd5-619311bb7803.Date
+
+relationship 5946838a-8a0f-4a66-89a2-0a2c4e49e3ed
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.month_start
+	toColumn: LocalDateTable_3a19c18d-a0d1-4954-a52f-559e0c497950.Date
+
+relationship ad92562f-8eb7-49d5-9fe2-b91682c70b06
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_customer_cohort.cohort_month
+	toColumn: LocalDateTable_02d58a39-05c9-4731-a095-59645c1dc905.Date
+
