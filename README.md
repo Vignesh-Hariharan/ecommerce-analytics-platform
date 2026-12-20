@@ -3,10 +3,11 @@
 [![dbt CI](https://github.com/Vignesh-Hariharan/ecommerce-analytics-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Vignesh-Hariharan/ecommerce-analytics-platform/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-An ELT project on the Olist Brazilian e-commerce dataset. Raw CSVs are loaded
-into DuckDB, transformed with dbt into a tested star schema, and exported as
-CSVs for a Power BI Commerce Performance dashboard. DuckDB keeps the project
-runnable locally and in CI.
+A Power BI report on 96,478 delivered orders from Olist, a Brazilian online
+marketplace, and the dbt models behind it. The main question: where do late
+orders lose their time, and what does it do to reviews?
+
+![Customers and fulfillment page of the Power BI report](docs/images/report-customers.png)
 
 ## Key findings
 
@@ -16,6 +17,13 @@ Brazilian reais. Definitions are in [docs/modeling_notes.md](docs/modeling_notes
 - Late orders get far worse reviews. They receive a 1-star review 53.8% of the
   time, against 6.6% for orders that arrive on time, and their average score is
   2.27 against 4.29.
+- Most of the delay is in transit. Late orders take 22.9 days longer, and 87% of
+  that is transit (27.9 days against 8.0). Sellers take 5.6 days to hand over a
+  late order against 2.7.
+- Sellers hand over in about three days whether the buyer is in São Paulo or
+  Bahia, but transit averages 5.6 days to São Paulo and 16.1 to Bahia.
+- 207 sellers have at least five orders and more than 15% late. They touch 14% of
+  late orders, so following up with them alone would not fix most of the problem.
 - 6.77% of delivered orders (6,534 of 96,470) arrive after the estimated date,
   compared by calendar date. Delivery takes 12.5 days on average. Among states
   with at least 500 orders it ranges from 8.7 days in São Paulo to 23.7 in Pará.
@@ -27,6 +35,23 @@ Brazilian reais. Definitions are in [docs/modeling_notes.md](docs/modeling_notes
 - Black Friday 2017 (24 November) had 1,176 orders, 4.7 times the November
   daily average.
 
+The stage figures show where the time goes, not what caused it.
+
+## Report
+
+| Overview | Sellers |
+| --- | --- |
+| ![Overview page](docs/images/report-overview.png) | ![Sellers page](docs/images/report-sellers.png) |
+
+| Customers and SLA | Seller details |
+| --- | --- |
+| ![Customers page](docs/images/report-customers.png) | ![Seller details page](docs/images/report-seller-details.png) |
+
+The report is saved as a Power BI project in [`powerbi/`](powerbi), so the DAX
+measures and page layouts are readable as text. To open it, run `make export`,
+open `powerbi/Ecommerce.pbip` in Power BI Desktop and set the `CsvFolder`
+parameter to the `exports/output` folder. The data is not included.
+
 ## Architecture
 
 ```mermaid
@@ -36,7 +61,7 @@ flowchart LR
     C --> D["dbt<br/>staging -> intermediate -> marts"]
     D --> F["fct_orders, fct_order_items<br/>dimensions, mart_customer_cohort"]
     F --> E["exports/marts_to_csv.py"]
-    E --> H["Power BI<br/>Commerce Performance"]
+    E --> H["Power BI report"]
     I["Airflow DAG<br/>(optional)"] -. "ingest, run, test" .-> D
     J[GitHub Actions] -. "dbt build on PR" .-> D
 ```
@@ -98,10 +123,6 @@ Airflow is optional and experimental. `make airflow-up` starts a local Airflow
 and logs row counts. The Olist extract does not change, so the DAG has no
 schedule and is triggered by hand; set `ECOM_DAG_SCHEDULE` to schedule it.
 Run `make ingest` first so `data/raw` exists.
-
-## Dashboards
-
-Dashboards: in progress.
 
 ## Data source
 

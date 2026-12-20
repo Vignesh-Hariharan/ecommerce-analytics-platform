@@ -1,0 +1,37 @@
+table dim_sellers
+	lineageTag: 27d4e3e4-4bcf-49cd-95a7-c7079c06b052
+
+	column seller_id
+		dataType: string
+		lineageTag: ad04f276-4b11-4f2a-8023-9452d9424cd1
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column city
+		dataType: string
+		lineageTag: 2386500b-5326-473e-ac5c-884104db45ac
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: 860d5e6b-ebac-41ea-8afa-6eed9ce763ed
+		summarizeBy: none
+		sourceColumn: state
+
+	column 'Seller label' = LEFT(dim_sellers[seller_id], 8) & "… " & RIGHT(dim_sellers[seller_id], 4)
+		dataType: string
+		lineageTag: c47e6d0a-bb31-4577-9398-6217d8ee77db
+		summarizeBy: none
+
+	partition dim_sellers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "\" & "dim_sellers.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"seller_id", "city", "state"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"seller_id", type text}, {"city", type text}, {"state", type text}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,38 @@
+table dim_customers
+	lineageTag: d0dc76c2-5d02-4eed-a014-33220b98dbd0
+
+	column customer_id
+		dataType: string
+		lineageTag: 9dedcdd3-a889-4627-be66-a5a5659c5900
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 3edec88b-0f2c-423e-98d1-207e183dd211
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column city
+		dataType: string
+		lineageTag: 8d180d51-0bd9-4dbc-81d4-fceeacd2de41
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: 6630c3c6-3798-4db2-97c9-4d62a1675ca1
+		summarizeBy: none
+		sourceColumn: state
+
+	partition dim_customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "\" & "dim_customers.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"customer_id", "customer_unique_id", "city", "state"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"customer_id", type text}, {"customer_unique_id", type text}, {"city", type text}, {"state", type text}}, "en-US")
+				in
+				    Typed
+

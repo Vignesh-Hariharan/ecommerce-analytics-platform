@@ -1,0 +1,98 @@
+table fct_order_items
+	lineageTag: 4be6e988-0417-4506-a8ca-59604e3a9a3b
+
+	column order_item_key
+		dataType: string
+		lineageTag: 9d80d503-753b-4cde-bd6b-23fdc75c40c5
+		summarizeBy: none
+		sourceColumn: order_item_key
+
+	column order_id
+		dataType: string
+		lineageTag: 5790dbab-a5dc-47c6-b39d-de60ac241023
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column product_id
+		dataType: string
+		lineageTag: 88029e1c-6cd4-42b6-bd14-cef4e97b9c13
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column seller_id
+		dataType: string
+		lineageTag: e8ccbc45-e875-4821-ab0b-0ac1f2f4d293
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column customer_id
+		dataType: string
+		lineageTag: ef35ebe3-bf78-4c4d-9638-00886fa585c3
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: ae2952d5-17ce-443f-90c9-b672b484d260
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column order_status
+		dataType: string
+		lineageTag: a85cf2cd-1739-484c-aaf3-d1cb5cc72fef
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column purchase_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: b871d94b-be3c-4051-8545-3b0cf0b6a2e7
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column item_price
+		dataType: decimal
+		formatString: "R$ "#,0.00
+		lineageTag: 870e2cae-b8ef-4e91-a502-72190f945877
+		summarizeBy: none
+		sourceColumn: item_price
+
+	column freight_value
+		dataType: decimal
+		formatString: "R$ "#,0.00
+		lineageTag: 3ac3cc2c-1a26-4669-a984-144dc6879f16
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	column valid_delivery
+		dataType: boolean
+		lineageTag: 0d9336bf-184b-4c30-a391-c09419405160
+		summarizeBy: none
+		sourceColumn: valid_delivery
+
+	column is_late
+		dataType: boolean
+		lineageTag: 97eb8710-0933-4b66-86c1-b4cb2f93c136
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column is_on_time
+		dataType: boolean
+		lineageTag: df84ee4d-f28c-47b1-8d66-e081a256599d
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+	partition fct_order_items = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "\" & "fct_order_items.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"order_item_key", "order_id", "product_id", "seller_id", "customer_id", "customer_unique_id", "order_status", "purchase_date", "item_price", "freight_value", "valid_delivery", "is_late", "is_on_time"}),
+				    BlanksToNull = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, {"purchase_date", "item_price", "freight_value", "valid_delivery", "is_late", "is_on_time"}),
+				    Typed = Table.TransformColumnTypes(BlanksToNull, {{"order_item_key", type text}, {"order_id", type text}, {"product_id", type text}, {"seller_id", type text}, {"customer_id", type text}, {"customer_unique_id", type text}, {"order_status", type text}, {"purchase_date", type date}, {"item_price", Currency.Type}, {"freight_value", Currency.Type}, {"valid_delivery", type logical}, {"is_late", type logical}, {"is_on_time", type logical}}, "en-US")
+				in
+				    Typed
+

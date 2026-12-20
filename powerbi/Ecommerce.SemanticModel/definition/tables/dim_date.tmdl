@@ -1,0 +1,64 @@
+table dim_date
+	lineageTag: 71334be7-e67d-4c6b-af8d-8dc01e71e46c
+
+	column date_day
+		dataType: dateTime
+		isKey
+		formatString: yyyy-MM-dd
+		lineageTag: 1145ff05-04c5-479f-af41-0fc2c38cf373
+		summarizeBy: none
+		sourceColumn: date_day
+
+		variation Variation
+			isDefault
+			relationship: 5aa1ca7b-9f51-4d27-9cab-0aae3908fca9
+			defaultHierarchy: LocalDateTable_b7956ba2-7cf4-4205-8cd5-619311bb7803.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_start
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 5ff18b53-b143-4cc3-832f-4d1aa9d5f441
+		summarizeBy: none
+		sourceColumn: month_start
+
+		variation Variation
+			isDefault
+			relationship: 5946838a-8a0f-4a66-89a2-0a2c4e49e3ed
+			defaultHierarchy: LocalDateTable_3a19c18d-a0d1-4954-a52f-559e0c497950.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month
+		dataType: string
+		lineageTag: c6ba3b87-6464-4b15-a010-92db7a6db519
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: year_month_sort
+
+	column year_month_sort
+		dataType: int64
+		lineageTag: 8baf0be1-efe1-47d7-a37a-2cdbf21a241f
+		summarizeBy: sum
+		sourceColumn: year_month_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Analysis window' = dim_date[date_day] >= DATE(2017,1,1) && dim_date[date_day] <= DATE(2018,7,31)
+		dataType: boolean
+		lineageTag: 34b8a1f5-3d67-4c61-991d-a344d92d9f6c
+		summarizeBy: none
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "\" & "dim_date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"date_day", "month_start", "year_month", "year_month_sort"}),
+				    BlanksToNull = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, {"date_day", "month_start", "year_month_sort"}),
+				    Typed = Table.TransformColumnTypes(BlanksToNull, {{"date_day", type date}, {"month_start", type date}, {"year_month", type text}, {"year_month_sort", Int64.Type}}, "en-US")
+				in
+				    Typed
+

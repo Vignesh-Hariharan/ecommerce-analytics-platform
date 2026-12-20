@@ -1,0 +1,202 @@
+table _Measures
+	lineageTag: bfcf8a36-00a3-4508-b55a-4f848ddc5149
+
+	measure 'Delivered GMV' = CALCULATE(SUM(fct_order_items[item_price]), fct_order_items[order_status] = "delivered")
+		formatString: "R$ "#,0.00
+		lineageTag: dbd01f7f-3025-4884-82ce-c9b41c77545a
+
+	measure 'Delivered Freight' = CALCULATE(SUM(fct_order_items[freight_value]), fct_order_items[order_status] = "delivered")
+		formatString: "R$ "#,0.00
+		lineageTag: 0a2e4c28-5849-4f55-898d-207bca49a181
+
+	measure 'Gross Delivered Value' = [Delivered GMV] + [Delivered Freight]
+		formatString: "R$ "#,0.00
+		lineageTag: 7ae2a2d1-a44a-467f-aaeb-161a950fdfef
+
+	measure 'Freight Share %' = DIVIDE([Delivered Freight], [Gross Delivered Value])
+		formatString: 0.00%
+		lineageTag: 2cf4125a-6210-42ec-8271-896e73f98893
+
+	measure 'Delivered Orders' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(DISTINCTCOUNT(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered")), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(DISTINCTCOUNT(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered")))
+		formatString: #,0
+		lineageTag: 3f0dc4f1-b9aa-4014-b697-0110af843eef
+
+	measure 'Unique Buyers' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(DISTINCTCOUNT(fct_orders[customer_unique_id]), KEEPFILTERS(fct_orders[order_status] = "delivered")), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(DISTINCTCOUNT(fct_orders[customer_unique_id]), KEEPFILTERS(fct_orders[order_status] = "delivered")))
+		formatString: #,0
+		lineageTag: ae73eaaa-76b1-4ab7-8b80-e5a96b62c071
+
+	measure 'Returning Buyers' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(DISTINCTCOUNT(fct_orders[customer_unique_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[buyer_order_type] = "Returning")), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(DISTINCTCOUNT(fct_orders[customer_unique_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[buyer_order_type] = "Returning")))
+		formatString: #,0
+		lineageTag: 9bae2852-4831-4ed3-ac08-3c24bce4c1f8
+
+	measure 'Returning Buyer Rate %' = DIVIDE([Returning Buyers], [Unique Buyers])
+		formatString: 0.00%
+		lineageTag: e4f7265e-b9c9-4199-9e5a-08cfdea56808
+
+	measure 'Valid Deliveries' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(DISTINCTCOUNT(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_delivery] = TRUE())), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(DISTINCTCOUNT(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_delivery] = TRUE())))
+		formatString: #,0
+		lineageTag: 502df7c4-738e-46b2-a405-5c76a8f59500
+
+	measure 'Late Deliveries' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(DISTINCTCOUNT(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_delivery] = TRUE()), KEEPFILTERS(fct_orders[is_late] = TRUE())), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(DISTINCTCOUNT(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_delivery] = TRUE()), KEEPFILTERS(fct_orders[is_late] = TRUE())))
+		formatString: #,0
+		lineageTag: 483e69da-0a4e-486d-b50b-4372c78777c9
+
+	measure 'Late Delivery Rate %' = DIVIDE([Late Deliveries], [Valid Deliveries])
+		formatString: 0.00%
+		lineageTag: 5babeb21-a4f6-4054-a66d-b1301761d277
+
+	measure 'On-Time Delivery Rate %' = IF([Valid Deliveries]>0, 1-[Late Delivery Rate %])
+		formatString: 0.00%
+		lineageTag: 4c219f75-3237-4b2a-8a66-3364b17aa401
+
+	measure 'Avg Review Score' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(AVERAGE(fct_orders[review_score]), KEEPFILTERS(fct_orders[order_status] = "delivered")), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(AVERAGE(fct_orders[review_score]), KEEPFILTERS(fct_orders[order_status] = "delivered")))
+		formatString: 0.00
+		lineageTag: 59a8b18c-b512-4025-ac8f-c41c2652cdee
+
+	measure 'Reviewed Orders' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(DISTINCTCOUNT(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(NOT ISBLANK(fct_orders[review_score])), KEEPFILTERS(fct_orders[valid_delivery]=TRUE())), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(DISTINCTCOUNT(fct_orders[order_id]), KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(NOT ISBLANK(fct_orders[review_score])), KEEPFILTERS(fct_orders[valid_delivery]=TRUE())))
+		formatString: #,0
+		lineageTag: 55e19880-68ed-4a08-baa8-3ada84737e2c
+
+	measure 'Review Share %' = DIVIDE([Reviewed Orders], CALCULATE([Reviewed Orders], REMOVEFILTERS(fct_orders[review_score])))
+		formatString: 0.00%
+		lineageTag: 1dc56759-4e7a-41b2-9c94-c2484b8b5bf1
+
+	measure '1-Star Rate (Late)' = VAR Den = CALCULATE([Reviewed Orders], REMOVEFILTERS(fct_orders[review_score]), fct_orders[Delivery Status] = "Late") VAR Num = CALCULATE([Reviewed Orders], fct_orders[review_score] = 1, fct_orders[Delivery Status] = "Late") RETURN DIVIDE(Num,Den)
+		formatString: 0.00%
+		lineageTag: c5a6ee88-2208-46c9-9e21-7bae1a688c5f
+
+	measure '1-Star Rate (On time)' = VAR Den = CALCULATE([Reviewed Orders], REMOVEFILTERS(fct_orders[review_score]), fct_orders[Delivery Status] = "On time") VAR Num = CALCULATE([Reviewed Orders], fct_orders[review_score] = 1, fct_orders[Delivery Status] = "On time") RETURN DIVIDE(Num,Den)
+		formatString: 0.00%
+		lineageTag: 4a40c49f-8f58-492b-b484-9bee290caf46
+
+	measure 'Active Sellers' = CALCULATE(DISTINCTCOUNT(fct_order_items[seller_id]), fct_order_items[order_status]="delivered")
+		formatString: #,0
+		lineageTag: 5bb91591-f2e7-4979-9f0c-1a80940d3730
+
+	measure 'Delivered Items' = CALCULATE(COUNTROWS(fct_order_items), fct_order_items[order_status]="delivered")
+		formatString: #,0
+		lineageTag: d5ca7dfc-69a1-445c-bc64-e9aaf690ce6b
+
+	measure 'Avg Order Value' = DIVIDE([Gross Delivered Value],[Delivered Orders])
+		formatString: "R$ "#,0.00
+		lineageTag: 8665d01f-400f-4a05-8b94-79ca925d9965
+
+	measure 'Avg Item Price' = DIVIDE([Delivered GMV],[Delivered Items])
+		formatString: "R$ "#,0.00
+		lineageTag: a8cbbfc3-55e3-4720-9ad6-1fc68431dfc5
+
+	measure 'Watchlist Sellers' = COUNTROWS(FILTER(VALUES(dim_sellers[seller_id]), [Delivered Orders] >= 5 && [Late Delivery Rate %] > 0.15))
+		formatString: #,0
+		lineageTag: f36ea786-d30d-47d4-91b5-dfb71f1269d4
+
+	measure 'Decile Cumulative GMV' = VAR d = SELECTEDVALUE('Seller Decile'[Decile]) VAR Sellers = FILTER(ALLSELECTED(dim_sellers[seller_id]), [Delivered GMV] > 0) VAR N = ROUNDUP(COUNTROWS(Sellers)*d/10,0) RETURN IF(N>0, SUMX(TOPN(N,Sellers,[Delivered GMV],DESC,dim_sellers[seller_id],ASC),[Delivered GMV]))
+		formatString: "R$ "#,0.00
+		lineageTag: 02fe3735-2e7e-463c-9041-5f357006cbf3
+
+	measure 'Decile GMV' = VAR d=SELECTEDVALUE('Seller Decile'[Decile]) RETURN [Decile Cumulative GMV]-IF(d=1,0,CALCULATE([Decile Cumulative GMV],REMOVEFILTERS('Seller Decile'),'Seller Decile'[Decile]=d-1))
+		formatString: "R$ "#,0.00
+		lineageTag: 77417e72-80c5-4ef4-b73b-26c9e4d730aa
+
+	measure 'Decile Cumulative Share %' = DIVIDE([Decile Cumulative GMV],[Delivered GMV])
+		formatString: 0.00%
+		lineageTag: e6c6253a-790f-4d83-9da4-24df29682dc9
+
+	measure 'Top 10% Seller Share %' = CALCULATE([Decile Cumulative Share %],REMOVEFILTERS('Seller Decile'),'Seller Decile'[Decile]=1)
+		formatString: 0.00%
+		lineageTag: ff91b5c1-01eb-4acd-9f5b-ba2233d70a6c
+
+	measure 'Marketplace Late Rate %' = CALCULATE([Late Delivery Rate %],REMOVEFILTERS(dim_sellers))
+		formatString: 0.00%
+		lineageTag: 6cd55f34-533c-4038-ba4b-b16da12b72ce
+
+	measure 'Seller Rank' = VAR CurrentGMV=[Delivered GMV] VAR Universe=FILTER(ALL(dim_sellers),CALCULATE([Delivered GMV])>0) RETURN IF(HASONEVALUE(dim_sellers[seller_id]),RANKX(Universe,CALCULATE([Delivered GMV]),CurrentGMV,DESC,DENSE))
+		formatString: #,0
+		lineageTag: 6098bbf6-522a-445a-a77c-11edde54dbd2
+
+	measure 'Approval Days' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(AVERAGE(fct_orders[approval_hours])/24, KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_lifecycle]=TRUE())), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(AVERAGE(fct_orders[approval_hours])/24, KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_lifecycle]=TRUE())))
+		formatString: 0.0
+		lineageTag: e0b7bf4f-6d3d-4bf6-a16a-7b0b31b35cef
+
+	measure 'Scope Approval Days' = SWITCH(SELECTEDVALUE('Lifecycle Scope'[Scope]),"Selected seller",[Approval Days],"Marketplace",CALCULATE([Approval Days],REMOVEFILTERS(dim_sellers)))
+		formatString: 0.0
+		lineageTag: 763478c3-5821-4013-9108-6d8e4aab7de1
+
+	measure 'Seller to Carrier Days' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(AVERAGE(fct_orders[pre_carrier_hours])/24, KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_lifecycle]=TRUE())), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(AVERAGE(fct_orders[pre_carrier_hours])/24, KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_lifecycle]=TRUE())))
+		formatString: 0.0
+		lineageTag: 66819338-d7dd-422c-9fbe-d43c9f16efe5
+
+	measure 'Scope Seller to Carrier Days' = SWITCH(SELECTEDVALUE('Lifecycle Scope'[Scope]),"Selected seller",[Seller to Carrier Days],"Marketplace",CALCULATE([Seller to Carrier Days],REMOVEFILTERS(dim_sellers)))
+		formatString: 0.0
+		lineageTag: 71e06ce2-ed32-4da6-b0bf-a82ea45bab1b
+
+	measure 'Transit Days' = VAR OrderIDs = CALCULATETABLE(VALUES(fct_order_items[order_id]), KEEPFILTERS(fct_order_items[order_status] = "delivered")) RETURN IF(ISCROSSFILTERED(dim_sellers) || ISCROSSFILTERED(dim_products), CALCULATE(CALCULATE(AVERAGE(fct_orders[transit_hours])/24, KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_lifecycle]=TRUE())), KEEPFILTERS(TREATAS(OrderIDs, fct_orders[order_id]))), CALCULATE(AVERAGE(fct_orders[transit_hours])/24, KEEPFILTERS(fct_orders[order_status] = "delivered"), KEEPFILTERS(fct_orders[valid_lifecycle]=TRUE())))
+		formatString: 0.0
+		lineageTag: 99d5558f-d60a-49e6-9273-1762d3639ea9
+
+	measure 'Scope Transit Days' = SWITCH(SELECTEDVALUE('Lifecycle Scope'[Scope]),"Selected seller",[Transit Days],"Marketplace",CALCULATE([Transit Days],REMOVEFILTERS(dim_sellers)))
+		formatString: 0.0
+		lineageTag: 281fd568-b9f6-42a2-90b8-6db41f879bcc
+
+	measure 'Cohort Retention %' = DIVIDE(SUM(mart_customer_cohort[active_buyers]),SUM(mart_customer_cohort[cohort_size]))
+		formatString: 0.00%
+		lineageTag: 664b447d-01a2-4c47-a7eb-629e66f3dc21
+
+	measure 'M+1 Retention %' = CALCULATE([Cohort Retention %],mart_customer_cohort[month_number]=1)
+		formatString: 0.00%
+		lineageTag: 4bf55b84-172e-4973-8eff-1f890c0b6e90
+
+	measure 'New Orders' = CALCULATE([Delivered Orders], KEEPFILTERS(fct_orders[buyer_order_type]="New"))
+		formatString: #,0
+		lineageTag: d94485b2-8fb3-4612-87c1-8e7a68084f43
+
+	measure 'Returning Orders' = CALCULATE([Delivered Orders], KEEPFILTERS(fct_orders[buyer_order_type]="Returning"))
+		formatString: #,0
+		lineageTag: f50c7053-115d-44cf-818f-193c34c1772e
+
+	measure 'Returning Order Share %' = DIVIDE([Returning Orders],[Delivered Orders])
+		formatString: 0.00%
+		lineageTag: 35e4a563-aa07-4445-8bc3-163210d3cf7c
+
+	measure 'Delivered GMV (trend)' = CALCULATE([Delivered GMV],KEEPFILTERS(dim_date[Analysis window]=TRUE()))
+		formatString: "R$ "#,0.00
+		lineageTag: 04151688-2d39-46e6-b144-27348334ea07
+
+	measure 'Delivered Orders (trend)' = CALCULATE([Delivered Orders],KEEPFILTERS(dim_date[Analysis window]=TRUE()))
+		formatString: #,0
+		lineageTag: b5362828-225a-4bc0-b15a-da03cad3bf14
+
+	measure 'Late Delivery Rate % (trend)' = CALCULATE([Late Delivery Rate %],KEEPFILTERS(dim_date[Analysis window]=TRUE()))
+		formatString: 0.00%
+		lineageTag: e998169c-c906-4642-8cd9-a795d6844c85
+
+	measure 'New Orders (trend)' = CALCULATE([New Orders],KEEPFILTERS(dim_date[Analysis window]=TRUE()))
+		formatString: #,0
+		lineageTag: 30311a15-8645-4c2d-ba38-f61f5c3c331a
+
+	measure 'Returning Orders (trend)' = CALCULATE([Returning Orders],KEEPFILTERS(dim_date[Analysis window]=TRUE()))
+		formatString: #,0
+		lineageTag: 7f4033b1-375f-41cb-bdf6-33f4b8efd9bb
+
+	measure 'Returning Order Share % (trend)' = CALCULATE([Returning Order Share %],KEEPFILTERS(dim_date[Analysis window]=TRUE()))
+		formatString: 0.00%
+		lineageTag: 08edbb0f-fa70-4ddb-91b9-30f191e8f8d7
+
+	measure 'Seller Diagnostic' = IF(NOT HASONEVALUE(dim_sellers[seller_id]),"Choose a single seller",VAR A=[Seller to Carrier Days] VAR B=CALCULATE([Seller to Carrier Days],REMOVEFILTERS(dim_sellers)) RETURN IF(NOT ISBLANK(A)&&B>0,"Handoff: "&FORMAT(A,"0.0")&" days vs "&FORMAT(B,"0.0")&" marketplace days. Investigate differences; not proof of cause.","Insufficient lifecycle data."))
+		lineageTag: 9c7d2025-0f4a-4d15-9e84-e41bd696026f
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: baa5ee04-f2a5-4e16-91bb-d50c3cb86abc
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"Placeholder"}, {{1}}),
+				    Typed = Table.TransformColumnTypes(Source, {{"Placeholder", Int64.Type}})
+				in
+				    Typed
+

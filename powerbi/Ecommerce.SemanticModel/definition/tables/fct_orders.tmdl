@@ -1,0 +1,172 @@
+table fct_orders
+	lineageTag: 03038970-7c70-478f-9f74-e8ff2a12fbb8
+
+	column order_id
+		dataType: string
+		lineageTag: d11493a4-5fcb-4c0a-96f9-951c6bdddf7d
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		lineageTag: d7949689-8161-4141-8b45-276bc40b1ab5
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 8a47078d-5058-4853-ae11-83330c7584d3
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column order_status
+		dataType: string
+		lineageTag: 2ad6372b-f524-4867-8f63-504975dcdfb5
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column purchase_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: f4c93b49-e37e-47bd-8c32-a8eb2bf58225
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column valid_delivery
+		dataType: boolean
+		lineageTag: 352c60b4-fe02-4c41-8d3d-dd8691790fbb
+		summarizeBy: none
+		sourceColumn: valid_delivery
+
+	column valid_lifecycle
+		dataType: boolean
+		lineageTag: 423614c7-a218-4ae4-9b68-76113193c453
+		summarizeBy: none
+		sourceColumn: valid_lifecycle
+
+	column is_late
+		dataType: boolean
+		lineageTag: 991202fa-886e-4b39-9c7e-f4b8fc795947
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column is_on_time
+		dataType: boolean
+		lineageTag: e522ee02-899e-4db1-850e-40e90ba0c595
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+	column days_late
+		dataType: int64
+		lineageTag: ef646464-405b-44bf-b99c-2e6786f2628e
+		summarizeBy: sum
+		sourceColumn: days_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column approval_hours
+		dataType: double
+		lineageTag: 96d97b31-1c2e-4e8c-b168-90f2e1e397ab
+		summarizeBy: sum
+		sourceColumn: approval_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column pre_carrier_hours
+		dataType: double
+		lineageTag: f540985d-b846-4f5e-bf3c-c156f2c27c21
+		summarizeBy: sum
+		sourceColumn: pre_carrier_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column transit_hours
+		dataType: double
+		lineageTag: c032de99-240b-4cd9-8e9d-000f0dd52a23
+		summarizeBy: sum
+		sourceColumn: transit_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_delivery_hours
+		dataType: double
+		lineageTag: 01b4e2bf-2cb2-4ef7-9790-95da558775f4
+		summarizeBy: sum
+		sourceColumn: total_delivery_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column items_value
+		dataType: decimal
+		formatString: "R$ "#,0.00
+		lineageTag: bf1391d3-a239-48ec-9922-a27670dc711c
+		summarizeBy: sum
+		sourceColumn: items_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column freight_value
+		dataType: decimal
+		formatString: "R$ "#,0.00
+		lineageTag: 8525f85c-1c92-4bb1-a4ee-44c9ad50a27d
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_value
+		dataType: decimal
+		formatString: "R$ "#,0.00
+		lineageTag: 5e751824-9b17-459b-850b-16672f8229ab
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column buyer_order_type
+		dataType: string
+		lineageTag: 40465d47-a6ff-4802-b024-db1d9b555348
+		summarizeBy: none
+		sourceColumn: buyer_order_type
+
+	column cohort_month
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 91495b7e-81c6-424f-ae22-da8d10099bc6
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		variation Variation
+			isDefault
+			relationship: c3be2582-da84-42da-92c3-5ba016c8c8ee
+			defaultHierarchy: LocalDateTable_604ba456-458d-429c-ae67-02b47deaa6ef.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column review_score
+		dataType: int64
+		lineageTag: 4b1a0189-f702-4ec7-b25c-360055aa8ca2
+		summarizeBy: sum
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Status' = SWITCH(TRUE(), fct_orders[valid_delivery] <> TRUE(), "Excluded", fct_orders[is_late] = TRUE(), "Late", "On time")
+		dataType: string
+		lineageTag: c3cdc993-1b5c-4c97-95aa-7a06b702ce5a
+		summarizeBy: none
+
+	partition fct_orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "\" & "fct_orders.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"order_id", "customer_id", "customer_unique_id", "order_status", "purchase_date", "valid_delivery", "valid_lifecycle", "is_late", "is_on_time", "days_late", "approval_hours", "pre_carrier_hours", "transit_hours", "total_delivery_hours", "items_value", "freight_value", "order_value", "buyer_order_type", "cohort_month", "review_score"}),
+				    BlanksToNull = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, {"purchase_date", "valid_delivery", "valid_lifecycle", "is_late", "is_on_time", "days_late", "approval_hours", "pre_carrier_hours", "transit_hours", "total_delivery_hours", "items_value", "freight_value", "order_value", "cohort_month", "review_score"}),
+				    Typed = Table.TransformColumnTypes(BlanksToNull, {{"order_id", type text}, {"customer_id", type text}, {"customer_unique_id", type text}, {"order_status", type text}, {"purchase_date", type date}, {"valid_delivery", type logical}, {"valid_lifecycle", type logical}, {"is_late", type logical}, {"is_on_time", type logical}, {"days_late", Int64.Type}, {"approval_hours", type number}, {"pre_carrier_hours", type number}, {"transit_hours", type number}, {"total_delivery_hours", type number}, {"items_value", Currency.Type}, {"freight_value", Currency.Type}, {"order_value", Currency.Type}, {"buyer_order_type", type text}, {"cohort_month", type date}, {"review_score", Int64.Type}}, "en-US")
+				in
+				    Typed
+

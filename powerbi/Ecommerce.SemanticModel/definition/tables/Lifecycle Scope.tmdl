@@ -1,0 +1,18 @@
+table 'Lifecycle Scope'
+	lineageTag: db58226e-6490-4601-9465-c97316eadaf4
+
+	column Scope
+		dataType: string
+		lineageTag: 15ff37e5-beb6-4ecb-84f9-baa85465ee76
+		summarizeBy: none
+		sourceColumn: Scope
+
+	partition 'Lifecycle Scope' = m
+		mode: import
+		source =
+				let
+				    Source = #table({"Scope"}, {{"Selected seller"}, {"Marketplace"}}),
+				    Typed = Table.TransformColumnTypes(Source, {{"Scope", type text}})
+				in
+				    Typed
+

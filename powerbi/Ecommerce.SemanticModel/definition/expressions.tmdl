@@ -1,0 +1,5 @@
+expression CsvFolder = "C:\Olist\exports\output" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ae0ac8a2-07b7-449d-9b70-535213c993db
+
+	annotation PBI_ResultType = Text
+
