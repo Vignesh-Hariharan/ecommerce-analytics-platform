@@ -43,8 +43,11 @@ The stage figures show where the time goes, not what caused it.
 | --- | --- |
 | ![Overview page](docs/images/report-overview.png) | ![Sellers page](docs/images/report-sellers.png) |
 
-The customers page is shown at the top. A fourth page compares one seller with
-the marketplace average and opens from the seller table.
+Opening a seller from the table compares them with the marketplace. The largest
+seller hands orders over faster than average (2.4 days against 2.9) but is late
+more often (10.5% against 6.8%), because transit takes 12.3 days against 9.4.
+
+![Seller details page](docs/images/report-seller-details.png)
 
 The report is saved as a Power BI project in [`powerbi/`](powerbi), so the DAX
 measures and page layouts are readable as text. To open it, run `make export`,
