@@ -2,7 +2,7 @@
 
 The Power BI model loads the two facts, the four dimensions and the cohort mart.
 The seller and delivery summaries are exported as standalone tables and are not
-part of that model. 
+part of that model.
 """
 
 from __future__ import annotations
