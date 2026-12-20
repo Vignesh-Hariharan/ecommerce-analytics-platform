@@ -43,9 +43,8 @@ The stage figures show where the time goes, not what caused it.
 | --- | --- |
 | ![Overview page](docs/images/report-overview.png) | ![Sellers page](docs/images/report-sellers.png) |
 
-| Customers and SLA | Seller details |
-| --- | --- |
-| ![Customers page](docs/images/report-customers.png) | ![Seller details page](docs/images/report-seller-details.png) |
+The customers page is shown at the top. A fourth page compares one seller with
+the marketplace average and opens from the seller table.
 
 The report is saved as a Power BI project in [`powerbi/`](powerbi), so the DAX
 measures and page layouts are readable as text. To open it, run `make export`,
