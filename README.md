@@ -5,7 +5,8 @@
 
 A Power BI report on 96,478 delivered orders from Olist, a Brazilian online
 marketplace, and the dbt models behind it. The main question: where do late
-orders lose their time, and what does it do to reviews?
+orders lose their time, and what does it do to reviews? The
+[case study](https://vignesh-hariharan.github.io/projects/commerce/) is a shorter read.
 
 ![Customers and fulfillment page of the Power BI report](docs/images/report-customers.png)
 
@@ -131,7 +132,7 @@ Run `make ingest` first so `data/raw` exists.
 Olist Brazilian E-Commerce Public Dataset
 ([Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)). The
 full dataset is not stored here; it is downloaded at runtime by
-`ingest/load_raw.py`. A small referentially-consistent sample under
+`ingest/load_raw.py`. A small sample with matching keys under
 `ci/sample_data/` exists only so CI can run the full build without credentials.
 
 ## Licensing
